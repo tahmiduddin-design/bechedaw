@@ -1,3 +1,4 @@
+
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
@@ -10,16 +11,23 @@ import { getDb } from "./config/db.js";
 
 const app = express();
 
+// Allowed Frontend Origins
 const allowedOrigins = [
   process.env.CLIENT_URL?.replace(/\/+$/, ""),
+  "https://bechedaw-v69h-git-main-hello-game.vercel.app",
+  "https://bechedaw-git-main-hello-game.vercel.app",
   "http://localhost:3000",
+  "http://localhost:5173",
 ].filter(Boolean);
 
+// CORS Configuration
 const corsOptions = {
   origin(origin, callback) {
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
+
+    console.log("Blocked by CORS:", origin);
     return callback(new Error("Not allowed by CORS"));
   },
   credentials: true,
@@ -28,18 +36,29 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
+
 app.use(express.json());
 
+// Health Check
 app.get("/health", async (req, res) => {
   try {
     await (await getDb()).command({ ping: 1 });
-    res.json({ status: "ok", db: "connected" });
+
+    res.json({
+      status: "ok",
+      db: "connected",
+    });
   } catch (err) {
     console.error("Health check database ping failed:", err.message);
-    res.status(503).json({ status: "error", db: "disconnected" });
+
+    res.status(503).json({
+      status: "error",
+      db: "disconnected",
+    });
   }
 });
 
+// Database Middleware
 app.use(async (req, res, next) => {
   try {
     req.db = await getDb();
@@ -49,6 +68,7 @@ app.use(async (req, res, next) => {
   }
 });
 
+// API Routes
 app.use("/api/users", usersRouter);
 app.use("/api/categories", categoriesRouter);
 app.use("/api/listings", listingsRouter);
@@ -56,16 +76,22 @@ app.use("/api/seller-applications", sellerApplicationsRouter);
 app.use("/api/payments", paymentsRouter);
 app.use("/payments", paymentsRouter);
 
+// 404 Handler
 app.use((req, res) => {
-  res.status(404).json({ message: "Not found" });
+  res.status(404).json({
+    message: "Not found",
+  });
 });
 
+// Global Error Handler
 app.use((err, req, res, next) => {
   console.error(err);
+
   const status = err.status || 500;
-  res
-    .status(status)
-    .json({ message: err.message || "Internal server error" });
+
+  res.status(status).json({
+    message: err.message || "Internal server error",
+  });
 });
 
 export default app;
