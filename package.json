@@ -2,6 +2,7 @@
   "dependencies": {
     "@better-auth/mongo-adapter": "^1.7.32",
     "better-auth": "^1.7.32",
-    "cors": "^2.8.6"
+    "cors": "^2.8.6",
+    "mongodb": "^7.10.1"
   }
 }
