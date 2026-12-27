@@ -15,7 +15,7 @@ const app = express();
 const allowedOrigins = [
   process.env.CLIENT_URL?.replace(/\/+$/, ""),
   "https://bechedaw-v69h-git-main-hello-game.vercel.app",
-  "https://bechedaw-git-main-hello-game.vercel.app",
+  "https://bechedaw-two.vercel.app",
   "http://localhost:3000",
   "http://localhost:5173",
 ].filter(Boolean);
