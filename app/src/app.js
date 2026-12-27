@@ -40,7 +40,7 @@ app.use(
   })
 );
 
-// Better Auth Route (must be before express.json)
+// Better Auth Route
 app.all("/api/auth/*splat", toNodeHandler(auth));
 
 // JSON Middleware
@@ -51,14 +51,14 @@ app.get("/health", async (req, res) => {
   try {
     await (await getDb()).command({ ping: 1 });
 
-    res.json({
+    return res.json({
       status: "ok",
       db: "connected",
     });
   } catch (err) {
-    console.error("Health check database ping failed:", err.message);
+    console.error("Health check failed:", err);
 
-    res.status(503).json({
+    return res.status(503).json({
       status: "error",
       db: "disconnected",
     });
@@ -92,7 +92,7 @@ app.use((req, res) => {
 
 // Global Error Handler
 app.use((err, req, res, next) => {
-  console.error(err);
+  console.error("Server Error:", err);
 
   res.status(err.status || 500).json({
     message: err.message || "Internal server error",
