@@ -2,12 +2,16 @@
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
+import { toNodeHandler } from "better-auth/node";
+
+import { auth } from "./config/auth.js";
+import { getDb } from "./config/db.js";
+
 import categoriesRouter from "./modules/categories/categories.routes.js";
 import listingsRouter from "./modules/listings/listings.routes.js";
 import paymentsRouter from "./modules/payments/payments.routes.js";
 import sellerApplicationsRouter from "./modules/sellerApplications/sellerApplications.routes.js";
 import usersRouter from "./modules/users/users.routes.js";
-import { getDb } from "./config/db.js";
 
 const app = express();
 
@@ -15,28 +19,31 @@ const app = express();
 const allowedOrigins = [
   process.env.CLIENT_URL?.replace(/\/+$/, ""),
   "https://bechedaw-v69h-git-main-hello-game.vercel.app",
-  "https://bechedaw-two.vercel.app",
   "http://localhost:3000",
   "http://localhost:5173",
 ].filter(Boolean);
 
 // CORS Configuration
-const corsOptions = {
-  origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
 
-    console.log("Blocked by CORS:", origin);
-    return callback(new Error("Not allowed by CORS"));
-  },
-  credentials: true,
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-};
+      console.log("Blocked by CORS:", origin);
+      return callback(new Error("Not allowed by CORS"));
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 
-app.use(cors(corsOptions));
+// Better Auth Route (must be before express.json)
+app.all("/api/auth/*splat", toNodeHandler(auth));
 
+// JSON Middleware
 app.use(express.json());
 
 // Health Check
@@ -87,9 +94,7 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
   console.error(err);
 
-  const status = err.status || 500;
-
-  res.status(status).json({
+  res.status(err.status || 500).json({
     message: err.message || "Internal server error",
   });
 });
