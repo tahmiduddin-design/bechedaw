@@ -21,16 +21,20 @@ const clientURL = (
   "https://bechedaw-v69h-git-main-hello-game.vercel.app"
 ).replace(/\/+$/, "");
 
+const trustedOrigins = [
+  clientURL,
+  "https://bechedaw-v69h-git-main-hello-game.vercel.app",
+  "https://bechedaw-v69h-hoshvirhn-hello-game.vercel.app",
+  "http://localhost:3000",
+  "http://localhost:5173",
+];
+
 export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
 
   baseURL,
 
-  trustedOrigins: [
-    clientURL,
-    "http://localhost:3000",
-    "http://localhost:5173",
-  ],
+  trustedOrigins,
 
   database: mongodbAdapter(
     db,
@@ -41,6 +45,7 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
+    minPasswordLength: 8,
   },
 
   socialProviders: {
