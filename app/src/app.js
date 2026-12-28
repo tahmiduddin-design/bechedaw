@@ -14,10 +14,11 @@ import usersRouter from "./modules/users/users.routes.js";
 
 const app = express();
 
-// Allowed Frontend Origins
+/// Allowed Frontend Origins
 const allowedOrigins = [
   process.env.CLIENT_URL?.trim().replace(/\/+$/, ""),
-  "https://bechedaw-v69h.vercel.app",
+  "https://bechedaw-v69.vercel.app",
+  "https://bechedaw-v69h-rchml11xt-hello-game.vercel.app",
   "http://localhost:3000",
 ].filter(Boolean);
 
