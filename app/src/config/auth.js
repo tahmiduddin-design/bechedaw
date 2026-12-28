@@ -25,6 +25,7 @@ const trustedOrigins = [
   clientURL,
   "https://bechedaw-v69h-git-main-hello-game.vercel.app",
   "https://bechedaw-v69h-hoshvirhn-hello-game.vercel.app",
+  "https://bechedaw-v69h-dly3w5i10-hello-game.vercel.app",
   "http://localhost:3000",
   "http://localhost:5173",
 ];
