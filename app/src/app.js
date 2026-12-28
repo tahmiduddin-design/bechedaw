@@ -1,3 +1,4 @@
+
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
@@ -14,28 +15,54 @@ import usersRouter from "./modules/users/users.routes.js";
 
 const app = express();
 
-/// Allowed Frontend Origins
+// Allowed Frontend Origins
 const allowedOrigins = [
-  process.env.CLIENT_URL?.trim().replace(/\/+$/, ""),
-  "https://bechedaw-v69.vercel.app",
+  "https://bechedaw-v69h.vercel.app",
   "https://bechedaw-v69h-rchml11xt-hello-game.vercel.app",
+  "https://bechedaw-v69.vercel.app",
+  "https://bechedaw-two.vercel.app",
   "http://localhost:3000",
+  process.env.CLIENT_URL?.trim().replace(/\/+$/, ""),
 ].filter(Boolean);
 
 const corsOptions = {
   origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
+    // Allow requests without an Origin header
+    if (!origin) {
       return callback(null, true);
     }
+
+    const normalizedOrigin = origin.trim().replace(/\/+$/, "");
+
+    if (allowedOrigins.includes(normalizedOrigin)) {
+      return callback(null, true);
+    }
+
     console.log("Blocked by CORS:", origin);
     return callback(new Error("Not allowed by CORS"));
   },
+
   credentials: true,
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
+
+  methods: [
+    "GET",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE",
+    "OPTIONS",
+  ],
+
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization",
+    "Cookie",
+  ],
+
   optionsSuccessStatus: 204,
 };
 
+// CORS Middleware
 app.use(cors(corsOptions));
 app.options(/.*/, cors(corsOptions));
 
