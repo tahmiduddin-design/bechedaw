@@ -22,11 +22,11 @@ const allowedOrigins = [
   "https://bechedaw-v69h-git-main-hello-game.vercel.app",
   "https://bechedaw-v69h-hoshvirhn-hello-game.vercel.app",
   "https://bechedaw-v69h-dly3w5i10-hello-game.vercel.app",
+  "https://bechedaw-v69h-3br0z1z37-hello-game.vercel.app",
 
   "http://localhost:3000",
   "http://localhost:5173",
 ].filter(Boolean);
-
 // CORS Configuration
 app.use(
   cors({
