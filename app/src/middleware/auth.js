@@ -1,5 +1,9 @@
+import {
+  createRemoteJWKSet,
+  jwtVerify,
+  decodeProtectedHeader,
+} from "jose";
 
-import { createRemoteJWKSet, jwtVerify } from "jose";
 import { ObjectId } from "mongodb";
 import { getDb } from "../config/db.js";
 
@@ -83,6 +87,16 @@ export async function verifyToken(req, res, next) {
       });
     }
 
+    // JWT Debug Information
+    const header = decodeProtectedHeader(token);
+
+    console.log("JWT Debug:", {
+      tokenKid: header.kid,
+      algorithm: header.alg,
+      jwksUrl: process.env.AUTH_JWKS_URL,
+    });
+
+    // Verify JWT
     const { payload } = await jwtVerify(token, getJWKS());
 
     const userId = payload.sub || payload.userId || payload.id;
