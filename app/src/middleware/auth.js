@@ -7,28 +7,28 @@ let jwks = null;
 let jwksUrlCached = null;
 
 function getJWKS() {
-  const raw = (process.env.AUTH_JWKS_URL || "")
-    .trim()
-    .replace(/\/+$/, "");
+  const raw = (process.env.AUTH_JWKS_URL || "").trim();
 
   if (!raw) {
-    throw new Error("Missing AUTH_JWKS_URL");
+    throw new Error("AUTH_JWKS_URL is missing in environment variables");
   }
 
   const parsed = new URL(raw);
 
-  if (
-    parsed.protocol !== "https:" &&
-    parsed.protocol !== "http:"
-  ) {
-    throw new Error(
-      "AUTH_JWKS_URL must start with http:// or https://"
-    );
+  if (!["https:", "http:"].includes(parsed.protocol)) {
+    throw new Error("Invalid AUTH_JWKS_URL");
   }
 
-  if (!jwks || jwksUrlCached !== parsed.toString()) {
-    jwks = createRemoteJWKSet(parsed);
-    jwksUrlCached = parsed.toString();
+  const normalizedUrl = parsed.toString();
+
+  if (!jwks || jwksUrlCached !== normalizedUrl) {
+    jwks = createRemoteJWKSet(parsed, {
+      timeoutDuration: 5000,
+      cooldownDuration: 30000,
+      cacheMaxAge: 600000,
+    });
+
+    jwksUrlCached = normalizedUrl;
   }
 
   return jwks;
@@ -39,14 +39,12 @@ async function findUserById(db, id) {
 
   const idString = String(id);
 
-  // First try String ID
   let user = await db.collection("users").findOne({
     _id: idString,
   });
 
   if (user) return user;
 
-  // Then try MongoDB ObjectId
   if (ObjectId.isValid(idString)) {
     user = await db.collection("users").findOne({
       _id: new ObjectId(idString),
@@ -68,11 +66,20 @@ function sellerStatusFor(user, role) {
 export async function verifyToken(req, res, next) {
   try {
     const authHeader = req.get("Authorization") || "";
-    const [scheme, token] = authHeader.trim().split(/\s+/);
 
-    if (scheme !== "Bearer" || !token) {
+    const match = authHeader.match(/^Bearer\s+(.+)$/i);
+
+    if (!match) {
       return res.status(401).json({
         message: "Missing Bearer token",
+      });
+    }
+
+    const token = match[1].trim();
+
+    if (!token) {
+      return res.status(401).json({
+        message: "Empty token",
       });
     }
 
@@ -86,7 +93,7 @@ export async function verifyToken(req, res, next) {
       });
     }
 
-    const db = req.db || (await getDb());
+    const db = req.db || await getDb();
 
     const user = await findUserById(db, userId);
 
@@ -119,12 +126,16 @@ export async function verifyToken(req, res, next) {
     };
 
     return next();
+
   } catch (err) {
-    console.error("JWT Verification Error:", err);
+    console.error("JWT Verification Error:", {
+      code: err?.code,
+      message: err?.message,
+    });
 
     return res.status(401).json({
       message: "Invalid or expired token",
-      reason: err?.message || "Verification failed",
+      reason: err?.code || err?.message || "Verification failed",
     });
   }
 }
