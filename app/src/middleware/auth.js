@@ -1,3 +1,4 @@
+
 import {
   createRemoteJWKSet,
   jwtVerify,
@@ -14,12 +15,12 @@ function getJWKS() {
   const raw = (process.env.AUTH_JWKS_URL || "").trim();
 
   if (!raw) {
-    throw new Error("AUTH_JWKS_URL is missing in environment variables");
+    throw new Error("AUTH_JWKS_URL is missing");
   }
 
   const parsed = new URL(raw);
 
-  if (!["https:", "http:"].includes(parsed.protocol)) {
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
     throw new Error("Invalid AUTH_JWKS_URL");
   }
 
@@ -27,8 +28,12 @@ function getJWKS() {
 
   if (!jwks || jwksUrlCached !== normalizedUrl) {
     jwks = createRemoteJWKSet(parsed, {
-      timeoutDuration: 5000,
-      cooldownDuration: 30000,
+      timeoutDuration: 10000,
+
+      // Refresh JWKS when the requested kid is not found
+      cooldownDuration: 0,
+
+      // Cache JWKS for 10 minutes
       cacheMaxAge: 600000,
     });
 
@@ -87,7 +92,6 @@ export async function verifyToken(req, res, next) {
       });
     }
 
-    // JWT Debug Information
     const header = decodeProtectedHeader(token);
 
     console.log("JWT Debug:", {
@@ -96,8 +100,15 @@ export async function verifyToken(req, res, next) {
       jwksUrl: process.env.AUTH_JWKS_URL,
     });
 
-    // Verify JWT
-    const { payload } = await jwtVerify(token, getJWKS());
+    if (header.alg !== "EdDSA") {
+      return res.status(401).json({
+        message: "Unsupported JWT algorithm",
+      });
+    }
+
+    const { payload } = await jwtVerify(token, getJWKS(), {
+      algorithms: ["EdDSA"],
+    });
 
     const userId = payload.sub || payload.userId || payload.id;
 
