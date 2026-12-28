@@ -1,4 +1,3 @@
-
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
@@ -11,11 +10,13 @@ const mongoClient = await getMongoClient();
 
 const ALLOWED_SIGNUP_ROLES = ["customer", "vendor"];
 
+// Backend URL
 const baseURL = (
   process.env.BETTER_AUTH_URL ||
-  "https://bechedaw-two.vercel.app"
+  "https://bechedaw-git-main-hello-game.vercel.app"
 ).replace(/\/+$/, "");
 
+// Frontend URL
 const clientURL = (
   process.env.CLIENT_URL ||
   "https://bechedaw-v69h-git-main-hello-game.vercel.app"
@@ -23,9 +24,12 @@ const clientURL = (
 
 const trustedOrigins = [
   clientURL,
+  "https://bechedaw-git-main-hello-game.vercel.app",
   "https://bechedaw-v69h-git-main-hello-game.vercel.app",
   "https://bechedaw-v69h-hoshvirhn-hello-game.vercel.app",
   "https://bechedaw-v69h-dly3w5i10-hello-game.vercel.app",
+  "https://bechedaw-v69h-3br0z1z37-hello-game.vercel.app",
+  "https://bechedaw-v69h-d6spkig4h-hello-game.vercel.app",
   "http://localhost:3000",
   "http://localhost:5173",
 ];
