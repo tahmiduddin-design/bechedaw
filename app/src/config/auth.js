@@ -43,6 +43,12 @@ export const auth = betterAuth({
       : undefined
   ),
 
+  advanced: {
+    database: {
+      joins: true,
+    },
+  },
+
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
