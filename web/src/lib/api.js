@@ -3,7 +3,7 @@ import { authClient } from "./auth-client";
 const rawBaseUrl =
   process.env.NEXT_PUBLIC_API_URL ||
   process.env.NEXT_PUBLIC_SERVER_URL ||
-  "https://pizzahub-server-new-git-main-hello-game.vercel.app";
+  "https://bechedaw-two.vercel.app";
 
 export const API_BASE_URL = rawBaseUrl.replace(/\/+$/, "");
 
