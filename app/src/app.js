@@ -16,44 +16,27 @@ const app = express();
 
 // Allowed Frontend Origins
 const allowedOrigins = [
-  process.env.CLIENT_URL?.replace(/\/+$/, ""),
-
+  process.env.CLIENT_URL?.trim().replace(/\/+$/, ""),
   "https://bechedaw-v69h.vercel.app",
-
   "http://localhost:3000",
 ].filter(Boolean);
 
-// CORS Configuration
-app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    console.log("Blocked by CORS:", origin);
+    return callback(new Error("Not allowed by CORS"));
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
+  optionsSuccessStatus: 204,
+};
 
-      console.log("Blocked by CORS:", origin);
-
-      return callback(new Error("Not allowed by CORS"));
-    },
-
-    credentials: true,
-
-    methods: [
-      "GET",
-      "POST",
-      "PUT",
-      "PATCH",
-      "DELETE",
-      "OPTIONS",
-    ],
-
-    allowedHeaders: [
-      "Content-Type",
-      "Authorization",
-      "Cookie",
-    ],
-  })
-);
+app.use(cors(corsOptions));
+app.options(/.*/, cors(corsOptions));
 
 // Better Auth Route
 app.all("/api/auth/*splat", toNodeHandler(auth));
