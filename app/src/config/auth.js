@@ -28,16 +28,6 @@ const trustedOrigins = [
   clientURL,
 
   "https://bechedaw-v69h.vercel.app",
-  "https://bechedaw-v69h-rchml11xt-hello-game.vercel.app",
-  "https://bechedaw-v69.vercel.app",
-
-  "https://bechedaw-git-main-hello-game.vercel.app",
-  "https://bechedaw-v69h-git-main-hello-game.vercel.app",
-  "https://bechedaw-v69h-hoshvirhn-hello-game.vercel.app",
-  "https://bechedaw-v69h-dly3w5i10-hello-game.vercel.app",
-  "https://bechedaw-v69h-3br0z1z37-hello-game.vercel.app",
-  "https://bechedaw-v69h-d6spkig4h-hello-game.vercel.app",
-
   "http://localhost:3000",
 ];
 
@@ -56,10 +46,15 @@ export const auth = betterAuth({
   ),
 
   advanced: {
-    database: {
-      joins: false,
-    },
+  database: {
+    joins: false,
   },
+  defaultCookieAttributes: {
+    sameSite: "none",
+    secure: true,
+    httpOnly: true,
+  },
+},
 
   emailAndPassword: {
     enabled: true,
